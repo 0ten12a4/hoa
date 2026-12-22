@@ -109,12 +109,11 @@ select{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2
   <div class="row">
     <label class="sw"><input type="checkbox" id="shQ"><span></span>Đảo câu hỏi</label>
     <label class="sw"><input type="checkbox" id="shA"><span></span>Đảo câu trả lời</label>
-    <label class="sw"><input type="checkbox" id="shT"><span></span>Luôn hiện mẹo</label>
     <label class="sw">Số câu <select id="limit"><option value="0">Tất cả</option><option>10</option><option>20</option><option>40</option></select></label>
     <button class="go go2 disp" id="cramB" disabled>Học vẹt nhanh</button>
     <button class="go disp" id="start" disabled>Bắt đầu!</button>
   </div>
-  <p class="note">Câu hỏi và đáp án lấy theo file Word “Đề cương ôn tập cuối kì 1 môn Hóa học”. Chọn đáp án xong, phần giải thích và mẹo nhớ sẽ hiện ngay bên dưới. “Học vẹt nhanh” cho xem liền một mạch đề, đáp án đúng và mẹo. Mẹo chỉ là cách nhận dạng theo bộ đề này, đề khác có thể hỏi khác. Câu Đúng/Sai chỉ tính đúng khi cả 4 ý đều đúng. Những câu file gạch chân nhầm đáp án được ghi chú trong phần giải thích.</p>
+  <p class="note">Câu hỏi và đáp án lấy theo file Word “Đề cương ôn tập cuối kì 1 môn Hóa học”. Chọn đáp án xong, phần giải thích và mẹo nhớ sẽ hiện ngay bên dưới. Khi làm bài, chế độ “Học vẹt” hiện mẹo ngay dưới đề và có nút hiện đáp án; tắt đi để tự kiểm tra. “Học vẹt nhanh” cho xem liền một mạch đề, đáp án đúng và mẹo. Mẹo chỉ là cách nhận dạng theo bộ đề này, đề khác có thể hỏi khác. Câu Đúng/Sai chỉ tính đúng khi cả 4 ý đều đúng. Những câu file gạch chân nhầm đáp án được ghi chú trong phần giải thích.</p>
 </div></div>
 </section>
 
@@ -178,7 +177,9 @@ img.inl{max-width:100%;object-fit:contain}
 .stem p,.ca,.tip,.fb,.tile,.st .tx{overflow-wrap:anywhere}
 .tip{margin-top:16px;border-radius:16px;padding:12px 16px;background:light-dark(#fff4d6,#33270c);border-left:7px solid var(--sun);font-size:16px}
 .tip b.t{color:light-dark(#a34d00,#ffb35c);margin-right:4px}
-.tipb{margin-top:16px;background:light-dark(#fff4d6,#33270c);border:2px dashed var(--sun);border-radius:14px;padding:10px 18px;font-weight:800;min-height:46px}
+.vet{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin-top:14px;padding-top:10px;border-top:2px dashed var(--line)}.vet+.tip{margin-top:8px}
+.tile.hint{outline:5px dashed var(--ok);outline-offset:3px}.saa{margin:10px 0 0;font-weight:800;font-size:18px;color:var(--ok)}
+.tipb{background:light-dark(#fff4d6,#33270c);border:2px dashed var(--sun);border-radius:14px;padding:10px 18px;font-weight:800;min-height:46px}
 .go2{background:var(--sun);color:#3a1600;box-shadow:0 6px 0 #c96400;margin-left:auto}.go2:active{box-shadow:0 2px 0 #c96400}.go2+.go{margin-left:0}
 #cram{display:none;max-width:980px;margin:0 auto;padding:22px max(4vw,16px) 80px}
 .ch{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.ch h2{margin:0;font-size:32px;line-height:1.1}.ch p{margin:0;color:var(--mute);flex-basis:100%}
@@ -192,7 +193,7 @@ img.inl{max-width:100%;object-fit:contain}
 <section id="cram"><div class="ch"><h2 class="disp" id="cramT"></h2><p>Đọc từ khóa trong đề, nhìn đáp án, rồi đọc mẹo. Lướt 2–3 lượt xong hãy quay lại làm bài để kiểm tra.</p></div><div id="cramL"></div></section>
 <main id="quiz">
   <div class="qmeta" id="qmeta"></div>
-  <article class="card" id="card"><div class="stem" id="stem"></div><div id="answers"></div><button class="tipb" id="tipB" hidden>💡 Xem mẹo</button><div class="fb" id="fb"></div><div class="tip" id="tip" hidden></div>
+  <article class="card" id="card"><div class="stem" id="stem"></div><div class="vet"><label class="sw"><input type="checkbox" id="shT"><span></span>Học vẹt</label><button class="tipb" id="peekB">👁 Hiện đáp án</button></div><div class="tip" id="tip" hidden></div><div id="answers"></div><div class="fb" id="fb"></div>
     <div class="act"><button class="btn alt" id="backFront" hidden>Về câu đang làm</button><button class="btn sun" id="check" hidden>Kiểm tra</button><button class="btn" id="next" hidden>Câu tiếp →</button></div>
   </article>
 </main>
@@ -240,7 +241,7 @@ const TYPES={mc:'Trắc nghiệm',tf:'Đúng / Sai',sa:'Trả lời ngắn'};
 let DATA=null,IMG={},INL=new Set(),tab='bai',pick=null,S=null;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 $('shQ').checked=store.get('hoa_shQ',true);$('shA').checked=store.get('hoa_shA',true);
-$('shT').checked=store.get('hoa_shT',false);$('shT').onchange=e=>store.set('hoa_shT',e.target.checked);
+$('shT').checked=store.get('hoa_vet',true);$('shT').onchange=e=>{store.set('hoa_vet',e.target.checked);if(S)render()};
 $('shQ').onchange=e=>store.set('hoa_shQ',e.target.checked);$('shA').onchange=e=>store.set('hoa_shA',e.target.checked);
 
 // poster: flask with layered liquid, bubbles, benzene ring
@@ -275,7 +276,7 @@ function show(id){['home','quiz','sum','cram'].forEach(x=>$(x).style.display=x==
 function begin(list,label){S={label,mode:'main',items:list.map(mkItem),idx:0,pool:list,firstWrong:null,pts:0,stk:0,best:0};show('quiz');render()}
 $('start').onclick=()=>{if(!pick||!DATA)return;let list=DATA.filter(pick.f);if($('shQ').checked)list=shuffle(list);const lim=+$('limit').value;if(lim)list=list.slice(0,lim);begin(list,pick.t)};
 const tipH=q=>'<b class="t">💡 Mẹo:</b> '+q.m;
-$('tipB').onclick=()=>{S.items[S.idx].tip=true;$('tipB').hidden=true;$('tip').hidden=false};
+$('peekB').onclick=()=>{const it=S.items[S.idx];it.peek=!it.peek;render()};
 $('cramB').onclick=()=>{if(!pick||!DATA)return;S=null;const list=DATA.filter(pick.f);$('cramT').textContent='Học vẹt · '+pick.t+' · '+list.length+' câu';
   const an=q=>q.t==='mc'?`<span class="l">✓ ${q.a}.</span> ${imgs(q.o.find(o=>o.l===q.a).h)}`:q.t==='sa'?`<span class="l">✓ Đáp án:</span> ${esc(q.a)}`:q.o.map((o,i)=>`<div><span class="l ${q.a[i]?'':'no'}">${q.a[i]?'✓ ĐÚNG':'✗ SAI'}</span> ${imgs(o.h)}</div>`).join('');
   $('cramL').innerHTML=list.map(q=>`<article class="ci"><div class="qmeta"><span class="tag b">${bName(q.b)}</span><span class="tag">${q.lab}</span></div><div class="stem">${q.s.map(p=>p.startsWith('<div class="tw">')?imgs(p):`<p>${imgs(p)}</p>`).join('')}</div><div class="ca">${an(q)}</div><div class="tip">${tipH(q)}</div></article>`).join('');
@@ -285,28 +286,28 @@ $('homeBtn').onclick=()=>{S=null;show('home');$('hdrInfo').textContent=(DATA?DAT
 const front=()=>{const i=S.items.findIndex(x=>!x.done);return i<0?S.items.length:i};
 const paraCls=p=>/^\(.*\)\.?$/.test(p)?'src':/^[“"]/.test(p)?'quote':'';
 function render(){
-  const it=S.items[S.idx],q=it.q,fr=front(),lock=it.done;
+  const it=S.items[S.idx],q=it.q,fr=front(),lock=it.done,peek=it.peek&&!lock&&$('shT').checked;
   $('hdrInfo').textContent=S.mode==='main'?S.label:'Vòng làm lại';
   $('pts').textContent=S.pts;$('stk').textContent=S.stk;
   $('qmeta').innerHTML=(S.mode==='redeem'?'<span class="tag hot">Làm lại</span>':'')+`<span class="tag b">${bName(q.b)}</span><span class="tag">${q.lab}</span>`+q.lv.map(l=>`<span class="tag">${l}</span>`).join('');
   $('stem').innerHTML=q.s.map(p=>p.startsWith('<div class="tw">')?imgs(p):`<p class="${paraCls(p)}">${imgs(p)}</p>`).join('');
   const A=$('answers');
   if(q.t==='mc'){A.className='ans';A.innerHTML=it.ord.map((oi,k)=>{const o=q.o[oi];let c='',mk='';
-      if(lock){if(o.l===q.a){c='ok';mk='<span class="mk">✓</span>'}else if(it.ans===oi){c='bad';mk='<span class="mk">✗</span>'}else c='dim'}
+      if(lock){if(o.l===q.a){c='ok';mk='<span class="mk">✓</span>'}else if(it.ans===oi){c='bad';mk='<span class="mk">✗</span>'}else c='dim'}else if(peek&&o.l===q.a)c='hint';
       return `<button class="tile ${c}" data-oi="${oi}" ${lock?'disabled':''}><span class="k">${'ABCD'[k]}</span>${imgs(o.h)}${mk}</button>`}).join('');
     A.querySelectorAll('.tile').forEach(b=>b.onclick=e=>answerMC(+b.dataset.oi,b))}
   else if(q.t==='tf'){A.className='tf';A.innerHTML=it.ord.map((oi,k)=>{const o=q.o[oi],v=it.ans[oi],key=q.a[oi];const c=lock?(v===key?'ok':'bad'):'';
-      const bt=(val,lab)=>`<button data-oi="${oi}" data-v="${val}" class="${v===!!val?'on':''} ${lock&&key===!!val?'key':''}" ${lock?'disabled':''}>${lab}</button>`;
+      const bt=(val,lab)=>`<button data-oi="${oi}" data-v="${val}" class="${v===!!val?'on':''} ${(lock||peek)&&key===!!val?'key':''}" ${lock?'disabled':''}>${lab}</button>`;
       return `<div class="st ${c}"><div class="tx"><b>${'abcd'[k]}</b>${imgs(o.h)}</div>${lock?vd(v,key):`<div class="ds">${bt(1,'Đúng')}${bt(0,'Sai')}</div>`}</div>`}).join('');
     A.querySelectorAll('.ds button').forEach(b=>b.onclick=()=>{it.ans[+b.dataset.oi]=b.dataset.v==='1';render()})}
-  else{A.className='sa';A.innerHTML=`<label class="sal" for="saIn">Câu trả lời của bạn</label><div class="sar"><input id="saIn" inputmode="decimal" autocomplete="off" placeholder="Ví dụ: 3 hoặc 134 hoặc 38,4" value="${lock?esc(it.ans||''):esc(it.draft||'')}" ${lock?'disabled':''}>${lock?`<span class="sak ${it.ok?'ok':'bad'}">${it.ok?'✓':'✗'}</span>`:''}</div><p class="sah">Gõ số, dãy số hoặc số thập phân (dùng dấu phẩy hay dấu chấm đều được). Không cần ghi đơn vị.</p>`;
+  else{A.className='sa';A.innerHTML=`<label class="sal" for="saIn">Câu trả lời của bạn</label><div class="sar"><input id="saIn" inputmode="decimal" autocomplete="off" placeholder="Ví dụ: 3 hoặc 134 hoặc 38,4" value="${lock?esc(it.ans||''):esc(it.draft||'')}" ${lock?'disabled':''}>${lock?`<span class="sak ${it.ok?'ok':'bad'}">${it.ok?'✓':'✗'}</span>`:''}</div><p class="sah">Gõ số, dãy số hoặc số thập phân (dùng dấu phẩy hay dấu chấm đều được). Không cần ghi đơn vị.</p>${peek?`<p class="saa">✓ Đáp án: ${esc(q.a)}</p>`:''}`;
     const inp=$('saIn');inp.oninput=()=>{it.draft=inp.value;$('check').disabled=!inp.value.trim()};if(!lock)setTimeout(()=>inp.focus({preventScroll:true}),0)}
   const fb=$('fb');fb.className='fb';
   if(lock){fb.className='fb '+(it.ok?'ok':'bad');
     if(q.t==='mc'){const k=it.ord.findIndex(oi=>q.o[oi].l===q.a);fb.innerHTML=`<div class="h">${it.ok?'Chính xác!':'Chưa đúng, đáp án là '+'ABCD'[k]}</div><div class="e"><b>Giải thích:</b> ${q.e}</div>`}
     else if(q.t==='tf'){const n=q.a.filter((v,i)=>v===it.ans[i]).length,key=it.ord.map((oi,k)=>'abcd'[k]+': '+(q.a[oi]?'Đúng':'Sai')).join(' · ');fb.innerHTML=`<div class="h">${it.ok?'Chính xác cả 4 ý!':'Đúng '+n+'/4 ý'}</div><div class="e"><b>Đáp án:</b> ${key}</div><div class="e"><b>Giải thích:</b> ${q.e}</div>`}
     else fb.innerHTML=`<div class="h">${it.ok?'Chính xác!':'Chưa đúng, đáp án là '+esc(q.a)}</div><div class="e"><b>Giải thích:</b> ${q.e}</div>`}
-  const tp=lock||it.tip||$('shT').checked;$('tip').innerHTML=tipH(q);$('tip').hidden=!tp;$('tipB').hidden=tp;
+  const vet=$('shT').checked;$('tip').innerHTML=tipH(q);$('tip').hidden=!(lock||vet);$('peekB').hidden=lock||!vet;$('peekB').textContent=it.peek?'🙈 Che đáp án':'👁 Hiện đáp án';
   $('check').hidden=!(q.t!=='mc'&&!lock);$('check').disabled=q.t==='tf'?it.ans.some(v=>v===null):q.t==='sa'?!(it.draft||'').trim():false;
   $('next').hidden=!(lock&&S.idx>=fr-1);$('next').textContent=fr>=S.items.length?'Xem kết quả →':'Câu tiếp →';
   $('backFront').hidden=!(lock&&S.idx<fr-1);
