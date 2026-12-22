@@ -320,7 +320,7 @@ function dock(){const fr=front(),n=S.items.length,ok=S.items.filter(x=>x.done&&x
   $('strip').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.idx=+b.dataset.i;render();window.scrollTo(0,0)});
   const v=$('strip').children[S.idx];if(v)v.scrollIntoView({block:'nearest',inline:'center'});
 }
-function celebrate(el){const r=(el||$('card')).getBoundingClientRect(),cols=['#e5322a','#ffc531','#11a39a','#2f6be0','#fff'];
+function celebrate(el){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=(el||$('card')).getBoundingClientRect(),cols=['#e5322a','#ffc531','#11a39a','#2f6be0','#fff'];
   for(let i=0;i<22;i++){const d=document.createElement('i');d.className='conf';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/2)+'px';d.style.background=cols[i%5];d.style.setProperty('--dx',(Math.random()*320-160)+'px');d.style.setProperty('--dy',(Math.random()*-220-40)+'px');document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}}
 function finish(it,ok,el){it.done=true;it.ok=ok;
   if(ok){S.stk++;S.best=Math.max(S.best,S.stk);const g=100+Math.min(S.stk-1,5)*20;S.pts+=g;const p=document.createElement('div');p.className='plus';p.textContent='+'+g;$('card').appendChild(p);setTimeout(()=>p.remove(),1000);celebrate(el)}
