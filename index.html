@@ -109,10 +109,12 @@ select{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2
   <div class="row">
     <label class="sw"><input type="checkbox" id="shQ"><span></span>Đảo câu hỏi</label>
     <label class="sw"><input type="checkbox" id="shA"><span></span>Đảo câu trả lời</label>
+    <label class="sw"><input type="checkbox" id="shT"><span></span>Luôn hiện mẹo</label>
     <label class="sw">Số câu <select id="limit"><option value="0">Tất cả</option><option>10</option><option>20</option><option>40</option></select></label>
+    <button class="go go2 disp" id="cramB" disabled>Học vẹt nhanh</button>
     <button class="go disp" id="start" disabled>Bắt đầu!</button>
   </div>
-  <p class="note">Câu hỏi và đáp án lấy theo file Word “Đề cương ôn tập cuối kì 1 môn Hóa học”. Chọn đáp án xong, phần giải thích sẽ hiện ngay bên dưới. Câu Đúng/Sai chỉ tính đúng khi cả 4 ý đều đúng. Những câu file gạch chân nhầm đáp án được ghi chú trong phần giải thích.</p>
+  <p class="note">Câu hỏi và đáp án lấy theo file Word “Đề cương ôn tập cuối kì 1 môn Hóa học”. Chọn đáp án xong, phần giải thích và mẹo nhớ sẽ hiện ngay bên dưới. “Học vẹt nhanh” cho xem liền một mạch đề, đáp án đúng và mẹo. Mẹo chỉ là cách nhận dạng theo bộ đề này, đề khác có thể hỏi khác. Câu Đúng/Sai chỉ tính đúng khi cả 4 ý đều đúng. Những câu file gạch chân nhầm đáp án được ghi chú trong phần giải thích.</p>
 </div></div>
 </section>
 
@@ -171,9 +173,26 @@ select{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2
 @media(max-width:600px){.ans{grid-template-columns:1fr}.st{grid-template-columns:1fr}.ds button{flex:1}}
 @media(max-width:600px){.vd{flex-direction:row;flex-wrap:wrap}.pk,.ky{flex:1}}
 </style>
+<style>
+img.inl{max-width:100%;object-fit:contain}
+.stem p,.ca,.tip,.fb,.tile,.st .tx{overflow-wrap:anywhere}
+.tip{margin-top:16px;border-radius:16px;padding:12px 16px;background:light-dark(#fff4d6,#33270c);border-left:7px solid var(--sun);font-size:16px}
+.tip b.t{color:light-dark(#a34d00,#ffb35c);margin-right:4px}
+.tipb{margin-top:16px;background:light-dark(#fff4d6,#33270c);border:2px dashed var(--sun);border-radius:14px;padding:10px 18px;font-weight:800;min-height:46px}
+.go2{background:var(--sun);color:#3a1600;box-shadow:0 6px 0 #c96400;margin-left:auto}.go2:active{box-shadow:0 2px 0 #c96400}.go2+.go{margin-left:0}
+#cram{display:none;max-width:980px;margin:0 auto;padding:22px max(4vw,16px) 80px}
+.ch{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.ch h2{margin:0;font-size:32px;line-height:1.1}.ch p{margin:0;color:var(--mute);flex-basis:100%}
+.ci{background:var(--card);border-radius:20px;padding:18px 20px;margin-bottom:14px;box-shadow:0 5px 0 light-dark(#bfe9f2,#0c0707)}
+.ci .stem p{font-size:16px;margin-bottom:6px}.ci .stem img.fig{max-height:180px}
+.ca{margin-top:10px;padding:10px 14px;border-radius:12px;background:light-dark(#dff7ea,#10301f);font-weight:700}.ca img.inl{height:1.6em;vertical-align:middle;background:#fff;border-radius:4px}.ca img.fig{display:block;max-width:100%;max-height:120px;background:#fff;border-radius:8px;padding:4px;margin-top:6px}
+.ca .l{color:var(--ok);font-weight:800;margin-right:4px}.ca div+div{margin-top:6px}.ca .no{color:var(--bad)}
+.ci .tip{margin-top:10px;font-size:15.5px}
+@media(max-width:700px){.go2{margin-left:0}}
+</style>
+<section id="cram"><div class="ch"><h2 class="disp" id="cramT"></h2><p>Đọc từ khóa trong đề, nhìn đáp án, rồi đọc mẹo. Lướt 2–3 lượt xong hãy quay lại làm bài để kiểm tra.</p></div><div id="cramL"></div></section>
 <main id="quiz">
   <div class="qmeta" id="qmeta"></div>
-  <article class="card" id="card"><div class="stem" id="stem"></div><div id="answers"></div><div class="fb" id="fb"></div>
+  <article class="card" id="card"><div class="stem" id="stem"></div><div id="answers"></div><button class="tipb" id="tipB" hidden>💡 Xem mẹo</button><div class="fb" id="fb"></div><div class="tip" id="tip" hidden></div>
     <div class="act"><button class="btn alt" id="backFront" hidden>Về câu đang làm</button><button class="btn sun" id="check" hidden>Kiểm tra</button><button class="btn" id="next" hidden>Câu tiếp →</button></div>
   </article>
 </main>
@@ -221,6 +240,7 @@ const TYPES={mc:'Trắc nghiệm',tf:'Đúng / Sai',sa:'Trả lời ngắn'};
 let DATA=null,IMG={},INL=new Set(),tab='bai',pick=null,S=null;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 $('shQ').checked=store.get('hoa_shQ',true);$('shA').checked=store.get('hoa_shA',true);
+$('shT').checked=store.get('hoa_shT',false);$('shT').onchange=e=>store.set('hoa_shT',e.target.checked);
 $('shQ').onchange=e=>store.set('hoa_shQ',e.target.checked);$('shA').onchange=e=>store.set('hoa_shA',e.target.checked);
 
 // poster: flask with layered liquid, bubbles, benzene ring
@@ -241,9 +261,9 @@ function renderChoices(){
   if(tab==='bai')items=[{id:'all',sy:'All',no:'★',t:'Tất cả',s:'Trộn toàn bộ đề cương',f:q=>true,c:'c4'},...LESSONS.map((l,i)=>({id:'b'+l.b,sy:l.sy,no:l.no,t:l.t,s:l.s,f:q=>q.b===l.b,c:'c'+(i%5)}))];
   else items=[{id:'mc',sy:'Tn',no:'A–D',t:'Trắc nghiệm',s:'Chọn 1 trong 4 đáp án',f:q=>q.t==='mc',c:'c0'},{id:'tf',sy:'Đs',no:'Đ/S',t:'Đúng / Sai',s:'Xét đúng sai 4 ý',f:q=>q.t==='tf',c:'c2'},{id:'sa',sy:'Tl',no:'123',t:'Trả lời ngắn',s:'Gõ số hoặc dãy số',f:q=>q.t==='sa',c:'c1'}];
 $('choices').innerHTML=items.map(it=>`<button class="opt ${it.c}" data-id="${it.id}" aria-pressed="${!!(pick&&pick.id===it.id)}"><span class="no">${it.no}</span><span class="yr">${it.sy}</span><b>${it.t}</b><small>${it.s}</small><span class="n">${DATA?cnt(it.f)+' câu':'…'}</span></button>`).join('');
-  $('choices').querySelectorAll('.opt').forEach((b,i)=>b.onclick=()=>{pick=items[i];renderChoices();$('start').disabled=!DATA});
+  $('choices').querySelectorAll('.opt').forEach((b,i)=>b.onclick=()=>{pick=items[i];renderChoices();$('start').disabled=$('cramB').disabled=!DATA});
 }
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;pick=null;$('start').disabled=true;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));renderChoices()});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;pick=null;$('start').disabled=$('cramB').disabled=true;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));renderChoices()});
 
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const perm=()=>$('shA').checked?shuffle([0,1,2,3]):[0,1,2,3];
@@ -251,9 +271,15 @@ const vd=(v,key)=>{const ok=v===key,L=x=>x?'Đúng':'Sai';return `<div class="vd
 const mkItem=q=>({q,ord:q.t==='sa'?[]:perm(),ans:q.t==='tf'?[null,null,null,null]:null,draft:'',done:false,ok:false});
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const imgs=h=>h.replace(/<img data-i="([^"]+)">/g,(m,k)=>IMG[k]?`<img src="${IMG[k]}" class="${INL.has(k)?'inl':'fig'}" alt="Hình minh họa">`:'');
-function show(id){['home','quiz','sum'].forEach(x=>$(x).style.display=x===id?'block':'none');$('dock').style.display=id==='quiz'?'block':'none';$('homeBtn').hidden=id==='home';$('ptsChip').hidden=$('stkChip').hidden=id==='home';window.scrollTo(0,0)}
+function show(id){['home','quiz','sum','cram'].forEach(x=>$(x).style.display=x===id?'block':'none');$('dock').style.display=id==='quiz'?'block':'none';$('homeBtn').hidden=id==='home';$('ptsChip').hidden=$('stkChip').hidden=id==='home'||id==='cram';window.scrollTo(0,0)}
 function begin(list,label){S={label,mode:'main',items:list.map(mkItem),idx:0,pool:list,firstWrong:null,pts:0,stk:0,best:0};show('quiz');render()}
 $('start').onclick=()=>{if(!pick||!DATA)return;let list=DATA.filter(pick.f);if($('shQ').checked)list=shuffle(list);const lim=+$('limit').value;if(lim)list=list.slice(0,lim);begin(list,pick.t)};
+const tipH=q=>'<b class="t">💡 Mẹo:</b> '+q.m;
+$('tipB').onclick=()=>{S.items[S.idx].tip=true;$('tipB').hidden=true;$('tip').hidden=false};
+$('cramB').onclick=()=>{if(!pick||!DATA)return;S=null;const list=DATA.filter(pick.f);$('cramT').textContent='Học vẹt · '+pick.t+' · '+list.length+' câu';
+  const an=q=>q.t==='mc'?`<span class="l">✓ ${q.a}.</span> ${imgs(q.o.find(o=>o.l===q.a).h)}`:q.t==='sa'?`<span class="l">✓ Đáp án:</span> ${esc(q.a)}`:q.o.map((o,i)=>`<div><span class="l ${q.a[i]?'':'no'}">${q.a[i]?'✓ ĐÚNG':'✗ SAI'}</span> ${imgs(o.h)}</div>`).join('');
+  $('cramL').innerHTML=list.map(q=>`<article class="ci"><div class="qmeta"><span class="tag b">${bName(q.b)}</span><span class="tag">${q.lab}</span></div><div class="stem">${q.s.map(p=>p.startsWith('<div class="tw">')?imgs(p):`<p>${imgs(p)}</p>`).join('')}</div><div class="ca">${an(q)}</div><div class="tip">${tipH(q)}</div></article>`).join('');
+  show('cram')};
 $('homeBtn').onclick=()=>{S=null;show('home');$('hdrInfo').textContent=(DATA?DATA.length:327)+' câu · Chương 1–4'};
 
 const front=()=>{const i=S.items.findIndex(x=>!x.done);return i<0?S.items.length:i};
@@ -280,6 +306,7 @@ function render(){
     if(q.t==='mc'){const k=it.ord.findIndex(oi=>q.o[oi].l===q.a);fb.innerHTML=`<div class="h">${it.ok?'Chính xác!':'Chưa đúng, đáp án là '+'ABCD'[k]}</div><div class="e"><b>Giải thích:</b> ${q.e}</div>`}
     else if(q.t==='tf'){const n=q.a.filter((v,i)=>v===it.ans[i]).length,key=it.ord.map((oi,k)=>'abcd'[k]+': '+(q.a[oi]?'Đúng':'Sai')).join(' · ');fb.innerHTML=`<div class="h">${it.ok?'Chính xác cả 4 ý!':'Đúng '+n+'/4 ý'}</div><div class="e"><b>Đáp án:</b> ${key}</div><div class="e"><b>Giải thích:</b> ${q.e}</div>`}
     else fb.innerHTML=`<div class="h">${it.ok?'Chính xác!':'Chưa đúng, đáp án là '+esc(q.a)}</div><div class="e"><b>Giải thích:</b> ${q.e}</div>`}
+  const tp=lock||it.tip||$('shT').checked;$('tip').innerHTML=tipH(q);$('tip').hidden=!tp;$('tipB').hidden=tp;
   $('check').hidden=!(q.t!=='mc'&&!lock);$('check').disabled=q.t==='tf'?it.ans.some(v=>v===null):q.t==='sa'?!(it.draft||'').trim():false;
   $('next').hidden=!(lock&&S.idx>=fr-1);$('next').textContent=fr>=S.items.length?'Xem kết quả →':'Câu tiếp →';
   $('backFront').hidden=!(lock&&S.idx<fr-1);
@@ -331,7 +358,7 @@ function summary(){show('sum');
 $('stem').addEventListener('click',e=>{if(e.target.tagName==='IMG'&&e.target.classList.contains('fig')){$('lbi').src=e.target.src;$('lb').style.display='grid'}});
 $('lb').onclick=()=>$('lb').style.display='none';
 renderChoices();
-function loadData(){fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{DATA=d.q;IMG=d.img||{};INL=new Set(d.inl||[]);renderChoices();if(pick)$('start').disabled=false;$('hdrInfo').textContent=DATA.length+' câu · Chương 1–4'}).catch(()=>{$('choices').insertAdjacentHTML('beforebegin','<p class="note">Không tải được dữ liệu câu hỏi. Hãy tải lại trang.</p>')})}
+function loadData(){fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{DATA=d.q;IMG=d.img||{};INL=new Set(d.inl||[]);renderChoices();if(pick)$('start').disabled=$('cramB').disabled=false;$('hdrInfo').textContent=DATA.length+' câu · Chương 1–4'}).catch(()=>{$('choices').insertAdjacentHTML('beforebegin','<p class="note">Không tải được dữ liệu câu hỏi. Hãy tải lại trang.</p>')})}
 function unlock(){const g=$('gate');if(g)g.remove();const a=$('app');a.removeAttribute('inert');a.removeAttribute('aria-hidden');loadData()}
 if(MAT_KHAU.trim()==='')unlock();else{$('gate').hidden=false;$('gateI').focus()}
 if($('gateF'))$('gateF').addEventListener('submit',e=>{e.preventDefault();const g=$('gate');
