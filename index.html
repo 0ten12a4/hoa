@@ -72,7 +72,7 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}button:focus-visible{o
 <div class="hero"><div class="in">
   <div><h2 class="disp">Phản ứng nhanh, <em>điểm bay cao!</em></h2>
     <p>Ester, amine, amino acid, protein và polymer trong một phòng thí nghiệm. Trả lời đúng để gom điểm, giữ chuỗi đúng, đọc lời giải ngay sau mỗi câu. Câu nào sai sẽ quay lại cho đến khi bạn làm đúng.</p>
-    <div class="stats" id="heroStats"><span><b>201</b>trắc nghiệm</span><span><b>53</b>Đúng/Sai</span><span><b>73</b>trả lời ngắn</span></div></div>
+    <div class="stats" id="heroStats"><span><b>201</b>trắc nghiệm</span><span><b>53</b>Đúng/Sai</span><span><b>59</b>trả lời ngắn</span><span><b>14</b>tính toán</span></div></div>
   <svg class="poster" viewBox="0 0 400 300" aria-hidden="true" id="poster"></svg>
 </div></div>
 
@@ -104,7 +104,7 @@ select{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2
 @media(max-width:700px){.go{width:100%;margin-left:0}}
 </style>
 <div class="setup"><div class="panel">
-  <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="bai">Ôn theo từng bài</button><button role="tab" aria-selected="false" data-tab="dang">Trắc nghiệm / Đúng–Sai riêng</button></div>
+  <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="bai">Ôn theo từng bài</button><button role="tab" aria-selected="false" data-tab="dang">Ôn theo dạng câu</button></div>
   <div class="grid" id="choices"></div>
   <div class="row">
     <label class="sw"><input type="checkbox" id="shQ"><span></span>Đảo câu hỏi</label>
@@ -260,7 +260,7 @@ const cnt=f=>DATA?DATA.filter(f).length:0;
 function renderChoices(){
   let items;
   if(tab==='bai')items=[{id:'all',sy:'All',no:'★',t:'Tất cả',s:'Trộn toàn bộ đề cương',f:q=>true,c:'c4'},...LESSONS.map((l,i)=>({id:'b'+l.b,sy:l.sy,no:l.no,t:l.t,s:l.s,f:q=>q.b===l.b,c:'c'+(i%5)}))];
-  else items=[{id:'mc',sy:'Tn',no:'A–D',t:'Trắc nghiệm',s:'Chọn 1 trong 4 đáp án',f:q=>q.t==='mc',c:'c0'},{id:'tf',sy:'Đs',no:'Đ/S',t:'Đúng / Sai',s:'Xét đúng sai 4 ý',f:q=>q.t==='tf',c:'c2'},{id:'sa',sy:'Tl',no:'123',t:'Trả lời ngắn',s:'Gõ số hoặc dãy số',f:q=>q.t==='sa',c:'c1'}];
+  else items=[{id:'mc',sy:'Tn',no:'A–D',t:'Trắc nghiệm',s:'Chọn 1 trong 4 đáp án',f:q=>q.t==='mc',c:'c0'},{id:'tf',sy:'Đs',no:'Đ/S',t:'Đúng / Sai',s:'Xét đúng sai 4 ý',f:q=>q.t==='tf',c:'c2'},{id:'sa',sy:'Tl',no:'123',t:'Trả lời ngắn',s:'Gõ số hoặc dãy số',f:q=>q.t==='sa'&&!q.c,c:'c1'},{id:'calc',sy:'Tt',no:'×÷',t:'Tính toán',s:'Trả lời ngắn cần bấm máy',f:q=>!!q.c,c:'c3'}];
 $('choices').innerHTML=items.map(it=>`<button class="opt ${it.c}" data-id="${it.id}" aria-pressed="${!!(pick&&pick.id===it.id)}"><span class="no">${it.no}</span><span class="yr">${it.sy}</span><b>${it.t}</b><small>${it.s}</small><span class="n">${DATA?cnt(it.f)+' câu':'…'}</span></button>`).join('');
   $('choices').querySelectorAll('.opt').forEach((b,i)=>b.onclick=()=>{pick=items[i];renderChoices();$('start').disabled=$('cramB').disabled=!DATA});
 }
